@@ -1,0 +1,53 @@
+name: Fresh Windows release validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-release.yml'
+      - 'tools/windows-release-test.cjs'
+      - 'tools/prepare-windows-test.py'
+      - 'dist/*.zip'
+permissions:
+  contents: read
+jobs:
+  windows-release:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/work/browsers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install VLC
+        shell: pwsh
+        run: |
+          choco install vlc --yes --no-progress --limit-output
+          if ($LASTEXITCODE -ne 0) { throw 'VLC installation failed' }
+      - name: Install pinned test browser tooling
+        run: npm install --prefix work playwright@1.65.1 --ignore-scripts --no-audit --no-fund
+      - name: Install isolated Chromium
+        run: node work/node_modules/playwright/cli.js install chromium
+      - name: Run unit and security checks
+        shell: pwsh
+        run: |
+          Get-ChildItem tests -Filter *.cjs | ForEach-Object {
+            node $_.FullName
+            if ($LASTEXITCODE -ne 0) { throw "Failed: $($_.Name)" }
+          }
+      - name: Extract published release packages
+        run: python tools/prepare-windows-test.py
+      - name: Test installation, native messaging, VLC decoding, update and removal
+        run: node tools/windows-release-test.cjs
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fresh-windows-validation
+          path: artifacts/*.txt
+          if-no-files-found: warn
