@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stream URL Extractor</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="topbar">
+    <img src="icons/icon48.png" alt="" class="logo">
+    <div class="titles">
+      <h1>Stream URL Extractor</h1>
+      <p id="subtitle">Click a stream to play it in VLC</p>
+    </div>
+    <button id="pauseBtn" class="icon-btn" title="Pause / resume capture" aria-label="Pause or resume capture">⏸</button>
+  </header>
+
+  <section class="toolbar">
+    <input id="search" type="search" placeholder="Filter by URL, domain or type…" autocomplete="off" spellcheck="false">
+    <button id="scanBtn" class="btn subtle" title="Scan media elements in the current tab">Scan tab</button>
+  </section>
+
+  <section class="actions">
+    <button id="copyAllBtn" class="btn">Copy all</button>
+    <button id="exportBtn" class="btn">Export</button>
+    <button id="focusBtn" class="btn subtle" title="Show only the current stream">Focus: On</button>
+    <button id="clearBtn" class="btn danger">Clear</button>
+  </section>
+
+  <main id="list" class="list" aria-live="polite"></main>
+
+  <footer class="footer">
+    <span id="countLabel">0 captured</span>
+    <button id="optionsBtn" class="link-btn">Options &amp; terms</button>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="popup.js" defer></script>
+</body>
+</html>

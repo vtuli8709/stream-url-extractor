@@ -1,0 +1,6 @@
+native-host/state.json
+native-host/config.json
+native-host/host-manifest.json
+node_modules/
+*.zip
+native-host/host.cmd

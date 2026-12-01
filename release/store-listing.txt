@@ -1,0 +1,36 @@
+STREAM URL EXTRACTOR 1.3.1 — STORE LISTING DRAFT
+Publisher: vtuli8709
+Support/privacy/copyright: vishaltuli09@gmail.com
+
+Short description:
+Inspect media URLs requested by browser pages. Copy URLs and request headers, export records, or use optional Windows VLC playback.
+
+Description:
+Stream URL Extractor is a network inspection tool for media you own or are authorized to access. It identifies HLS, DASH, MP4 and other media URLs from browser requests and media elements. Search records, hide duplicate signed URLs and segment files with Focus mode, copy selected headers, and export JSON. Capture can be paused; cookie and authorization values are redacted by default.
+
+Optional VLC playback requires a separately installed Windows native helper, Node.js 18+ and VLC. The helper requests media from source servers through a private localhost session and forwards the selected page Referer. Browser playback is paused after VLC launches if that setting is enabled. IPv6-only sources, private-network sources and DASH playback are unsupported. DASH URLs may still be detected and copied. Signed URLs may expire; authenticated streams may fail. DRM/access-control bypass is not provided.
+
+Copied mpv/ffmpeg commands require PowerShell 7.3+ with standard native argument passing. Capture records are stored locally. Playback contacts media source servers; exported or copied records may contain private URLs/tokens. No advertising or analytics.
+
+PERMISSION JUSTIFICATIONS
+webRequest: identify media requests from URL and response Content-Type and capture selected request headers.
+<all_urls>: user-selected media may be on any site or CDN; no fixed domain list covers this function. Content scripts inspect media elements on visited pages and frames.
+storage: local settings and bounded captured-media history.
+activeTab + scripting: manually scan the active tab when the user selects Scan tab.
+nativeMessaging: communicate with the separately installed optional local Windows VLC helper.
+
+PRIVACY DASHBOARD PREPARATION
+Do not claim the extension handles no user data. It handles browsing/media URLs, page URLs/titles, selected request headers and optionally credentials. Determine the dashboard categories from the exact current form: browsing history, website content and authentication information need careful review. Capture is local, but optional playback transmits source requests and Referer headers. Copy/export are user-initiated. Disclosures must match the policy and code. No sale, advertising, analytics or unrelated use.
+Remote hosted code: none in extension. The optional local helper is shipped separately and has reviewable source.
+Single purpose: inspect browser-requested media URLs, with optional external playback of the selected media.
+
+PUBLISHING GATES
+Privacy URL: https://github.com/vtuli8709/stream-url-extractor/blob/main/PRIVACY.md
+Screenshots: use the supplied actual-UI demo images; example.com data is illustrative, not a live service.
+Helper instructions: provide the separate Windows helper download and publish the final extension ID for setup.
+Complete clean-Windows checks and verify current store form answers before submission.
+Store approval and copyright clearance are not guaranteed.
+
+Official references:
+https://developer.chrome.com/docs/webstore/images
+https://developer.chrome.com/docs/webstore/program-policies/user-data-faq

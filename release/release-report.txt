@@ -1,0 +1,50 @@
+STREAM URL EXTRACTOR 1.3.1 — RELEASE CANDIDATE
+Prepared November 30, 2026 (America/New_York)
+Publisher: vtuli8709 | Support: vishaltuli09@gmail.com
+
+IMPLEMENTED
+- VLC detection: explicit setup configuration, Windows registration, common x64/x86/per-user folders and PATH. Missing saved paths produce a repair instruction.
+- Setup validates Node >=18, helper files, VLC executable path and 32-letter Chrome extension ID. -CheckOnly does not install. -WhatIf previews mutations. Absolute node path is generated at installation; setup can be rerun for updates.
+- Uninstall removes only this installation's current-user Chrome/Edge registration and generated manifest/config/state. Retains source, Node and VLC. It does not terminate processes.
+- Separate allowlisted Chrome/helper/source archives; generated host.cmd, machine manifests, VLC config and playback state/passwords excluded. Version changed from 1.3.0 to 1.3.1.
+- DASH detection/copy remains; helper playback is explicitly unsupported.
+- Privacy policy includes publisher/support; standalone HTML prepared for GitHub hosting.
+- Store description, permission justifications and privacy disclosure guidance prepared.
+
+AUTOMATED CHECKS — PASSED ON THIS LAPTOP
+- Capture pause at startup, queued writes, enabled network/DOM capture.
+- Extensionless MP4/HLS/DASH selected-header retention, completion/error cleanup, redaction changes, pause, bounded cache expiration and redirect URL isolation.
+- PowerShell 7.3+ command parser roundtrips with hostile-looking quoted values; control-character filtering.
+- Public/nonstandard port acceptance, private-address blocking, authenticated resource URLs, Host/Origin checks and legacy endpoint rejection.
+- Mocked redirect transport verifies pinned DNS and redirect-to-private rejection.
+- VLC detection unit cases: explicit portable path, stale config, registry, x86 folder, PATH, missing VLC.
+- Actual native host process: native-message length framing and invalid-request response; no player spawned.
+- Node syntax and PowerShell parser checks.
+- Packaged extension loaded in a fresh isolated Chromium profile with real extension APIs (no mocks): service worker, extensionless HLS capture, Referer retention, credential redaction, popup, Pause/resume/Scan, DOM capture and Options persistence passed. This remains a test on the existing Windows account; native registration/playback was not exercised.
+- Actual current-machine setup -CheckOnly passed with Node 26.13.1 and detected VLC in Program Files.
+- Setup/uninstall -WhatIf previews passed; live registration was not changed or removed.
+- Isolated headless Google Chrome DOM checks: render/search, Pause blocking Scan, failed native launch preserving browser playback, JSON export, clear and Options save. Chrome extension APIs were mocked; this does not validate Chrome permission wiring or native registration.
+- Screenshot dimensions/content inspected. Popup image shows illustrative example.com records, not live media. Promo tile is 440x280, popup is 640x400 and Options is 1280x800.
+- Archive allowlists and extension file references verified; SHA-256 hashes supplied.
+
+USER OBSERVATION
+The user previously confirmed VLC playback after the port 7060 fix. The final 1.3.1 helper has not received a new end-to-end live VLC playback check.
+
+REMAINING MANUAL RELEASE GATES — NOT PASSED YET
+1. Fresh Windows account/VM: install Chrome, a supported maintained Node release and VLC; install the packaged extension; obtain its actual ID; extract helper to a user-writable permanent folder; run setup with that ID. Verify first playback and messages for missing Node, missing VLC and invalid IDs.
+2. Test owned/authorized HLS and MP4: New window, Same window, Pause/resume, copied commands, redirected playlists and expired tokens. Verify unsupported DASH/private-network errors are clear. Proxy fetch errors after VLC launch currently appear through VLC rather than a persistent extension status UI.
+3. Update an older helper installation, restart Chrome and retest. Close managed VLC windows, uninstall helper, wait for idle proxies, and verify native calls fail cleanly. Reinstall and confirm recovery. Do not run uninstall against the current working setup just to claim completion.
+4. Policy published in public GitHub repository: https://github.com/vtuli8709/stream-url-extractor/blob/main/PRIVACY.md. GitHub Pages is unnecessary for the rendered policy URL and has not been enabled.
+5. Provide the permanent separate helper download and final published extension ID in user setup instructions. Validate the Web Store's current privacy categories against actual behavior.
+6. Keep copyright/legal status marked unresolved; passing technical tests or a store review is not legal clearance.
+
+DISTRIBUTION
+chrome.zip: upload this ZIP to the Chrome Web Store; it does not contain the native helper or installer.
+windows-helper.zip: publish separately for Windows users; extract, install dependencies and run setup.
+source.zip: sanitized reviewable source, scripts, tests and release docs. Does not include installed machine configuration.
+Keep package-manifest.json with the ZIPs to verify hashes.
+
+GITHUB
+Repository: https://github.com/vtuli8709/stream-url-extractor
+Privacy policy: https://github.com/vtuli8709/stream-url-extractor/blob/main/PRIVACY.md
+Standalone privacy.html is also provided. GitHub Pages is not enabled.

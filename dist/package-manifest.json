@@ -1,0 +1,79 @@
+[
+  {
+    "file": "stream-url-extractor-1.3.1-chrome.zip",
+    "sha256": "16e572ba27115a28256a3a8dfed9e9f981539830e29dae7061584c8ba8071be8",
+    "files": [
+      "manifest.json",
+      "background.js",
+      "content.js",
+      "popup.html",
+      "popup.js",
+      "popup.css",
+      "options.html",
+      "options.js",
+      "options.css",
+      "LICENSE",
+      "TERMS.md",
+      "PRIVACY.md",
+      "icons/icon16.png",
+      "icons/icon32.png",
+      "icons/icon48.png",
+      "icons/icon128.png",
+      "privacy.html"
+    ]
+  },
+  {
+    "file": "stream-url-extractor-1.3.1-windows-helper.zip",
+    "sha256": "20a859933914241212f68838ee8fd25c1ed61ca3530eb008fab47bf48445d510",
+    "files": [
+      "native-host/host.js",
+      "native-host/vlc-path.js",
+      "tools/stream-proxy.js",
+      "setup-native-host.ps1",
+      "uninstall-native-host.ps1",
+      "README.md",
+      "PRIVACY.md",
+      "TERMS.md",
+      "LICENSE"
+    ]
+  },
+  {
+    "file": "stream-url-extractor-1.3.1-source.zip",
+    "sha256": "2c3be2f0d5cf26b944a83b5612e929123574381dc8cccbd4903a0954c47e3cbe",
+    "files": [
+      ".gitignore",
+      "LICENSE",
+      "PRIVACY.md",
+      "README.md",
+      "TERMS.md",
+      "background.js",
+      "content.js",
+      "icons/icon128.png",
+      "icons/icon16.png",
+      "icons/icon32.png",
+      "icons/icon48.png",
+      "manifest.json",
+      "native-host/host.js",
+      "native-host/vlc-path.js",
+      "options.css",
+      "options.html",
+      "options.js",
+      "popup.css",
+      "popup.html",
+      "popup.js",
+      "release/github-publishing.txt",
+      "release/privacy.html",
+      "release/release-report.txt",
+      "release/store-listing.txt",
+      "setup-native-host.ps1",
+      "tests/capture-and-proxy.cjs",
+      "tests/command-and-redirect.cjs",
+      "tests/content-type-headers.cjs",
+      "tests/native-protocol.cjs",
+      "tests/vlc-path.cjs",
+      "tools/build-release.py",
+      "tools/stream-proxy.js",
+      "uninstall-native-host.ps1"
+    ]
+  }
+]

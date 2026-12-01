@@ -1,0 +1,8 @@
+PUBLIC REPOSITORY
+https://github.com/vtuli8709/stream-url-extractor
+
+Published privacy policy:
+https://github.com/vtuli8709/stream-url-extractor/blob/main/PRIVACY.md
+
+Use this accessible rendered GitHub policy URL in the Web Store privacy field. GitHub Pages is optional and has not been enabled.
+Only sanitized source and release artifacts are uploaded. Generated state/config/manifests and machine launchers are excluded.

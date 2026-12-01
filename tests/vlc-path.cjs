@@ -1,0 +1,14 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {resolveVlc}=require('../native-host/vlc-path');
+const base={env:{},exists:()=>false,read:()=>{throw Error('missing')},run:()=>{throw Error('missing')}};
+const custom='D:\\Portable Apps\\VLC\\vlc.exe';
+assert.equal(resolveVlc({...base,read:()=>JSON.stringify({vlcPath:custom}),exists:p=>p===custom}),custom);
+assert.throws(()=>resolveVlc({...base,read:()=>JSON.stringify({vlcPath:custom})}),/Saved VLC path/);
+const reg='D:\\Registered\\vlc.exe';
+assert.equal(resolveVlc({...base,run:(file,args)=>{if(file==='reg.exe'&&args[1].includes('App Paths'))return '    (Default)    REG_SZ    '+reg;throw Error('missing')},exists:p=>p===reg}),reg);
+const common='C:\\Program Files (x86)\\VideoLAN\\VLC\\vlc.exe';
+assert.equal(resolveVlc({...base,env:{'ProgramFiles(x86)':'C:\\Program Files (x86)'},exists:p=>p===common}),common);
+assert.equal(resolveVlc({...base,run:file=>{if(file==='where.exe')return custom;throw Error('missing')},exists:p=>p===custom}),custom);
+assert.throws(()=>resolveVlc(base),/VLC not found/);
+console.log('PASS custom, missing custom, registry, x86, PATH and missing VLC detection');

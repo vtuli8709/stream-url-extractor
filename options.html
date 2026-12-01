@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stream URL Extractor - Options</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body class="options-body">
+  <header class="topbar">
+    <img src="icons/icon48.png" alt="" class="logo">
+    <div class="titles">
+      <h1>Stream URL Extractor</h1>
+      <p>Options, privacy and terms of use</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="panel">
+      <h2>Capture settings</h2>
+      <label class="row">
+        <input type="checkbox" id="captureEnabled">
+        <span><strong>Capture media URLs</strong><br><small>Observe and list stream URLs requested by pages you visit.</small></span>
+      </label>
+      <label class="row">
+        <input type="checkbox" id="focusMode">
+        <span><strong>Focus mode</strong><br><small>Show only the newest playlist per stream. Hides `.ts` segments and duplicate signed URLs.</small></span>
+      </label>
+      <label class="row">
+        <input type="checkbox" id="stopOnPlay">
+        <span><strong>Stop browser playback when opening VLC</strong><br><small>Pauses the video in the source tab so only VLC plays the stream.</small></span>
+      </label>
+      <label class="row">
+        <input type="checkbox" id="redactSensitive">
+        <span><strong>Redact cookies and authorization headers</strong><br><small>Recommended. New sensitive headers are stored as “[redacted]”. Previously stored credentials remain until you clear captured URLs.</small></span>
+      </label>
+      <label class="row">
+        <span class="row-label"><strong>Maximum stored URLs</strong><br><small>Older entries are dropped when the limit is reached (20-2000).</small></span>
+        <input type="number" id="maxEntries" min="20" max="2000" step="10">
+      </label>
+      <div class="button-row">
+        <button id="saveBtn" class="btn primary">Save settings</button>
+        <button id="clearBtn" class="btn danger">Clear captured URLs</button>
+      </div>
+      <p id="status" class="status" role="status"></p>
+    </section>
+
+    <section class="panel">
+      <h2>One-click playback in VLC</h2>
+      <p>Clicking a captured stream opens it in VLC with no webpage, ads or chat. To enable this, install the local launcher once:</p>
+      <ol>
+        <li>Extract the separate Windows helper download to a permanent user-writable folder.</li>
+        <li>Install Node.js 18 or newer and VLC, then open PowerShell in the helper folder and run <code>setup-native-host.ps1</code> with PowerShell. Pass <code>-ExtensionId</code> with the ID below. The helper is Windows-only. Setup detects VLC automatically; for a portable installation, pass <code>-VlcPath "C:\path\to\vlc.exe"</code>.</li>
+        <li>Restart Chrome, then click any stream in the popup.</li>
+      </ol>
+      <p>Extension ID: <code id="extensionId">…</code></p>
+      <p class="note">The launcher is local only. It starts a localhost proxy that adds the page's Referer header, then opens VLC. When you choose playback, the helper requests media from source servers and forwards the captured page Referer and a player User-Agent. Private-network destinations and DASH playback are blocked. Playback sessions expire after ten idle minutes.</p>
+    </section>
+
+    <section class="panel">
+      <h2>What this extension does</h2>
+      <p>This is a general-purpose network inspection utility. It observes requests that your browser already makes, recognizes URLs that look like media streams (HLS, DASH, MP4 and similar), and displays them in the popup together with a small set of request headers. It can also read media element URLs from the pages you visit.</p>
+      <p>Capture only observes browser requests. Optional VLC playback fetches media through an authenticated localhost proxy and rewrites HLS playlist URLs. It does not decrypt DRM or bypass access controls. Use only authorized sources.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Terms of use / disclaimer</h2>
+      <ul>
+        <li>Use this extension only with content that you own or that you are expressly authorized to access.</li>
+        <li>Do not use it to circumvent DRM, access controls, geo-restrictions, paywalls, logins, or any other protection measure.</li>
+        <li>Respect applicable copyright law and the terms of service of the websites you visit. You are solely responsible for how you use the information this extension displays.</li>
+        <li>This extension is not affiliated with, endorsed by, or connected to any streaming service or website.</li>
+        <li>The software is provided “as is”, without warranty of any kind. The authors are not liable for any misuse or for any loss arising from its use.</li>
+      </ul>
+      <p class="note">Publishing or sharing a URL is not the same as publishing the content behind it, but that does not remove your own obligations. If you are unsure whether your use is lawful in your jurisdiction, do not use the extension for that content.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Privacy</h2>
+      <p><a href="privacy.html" target="_blank" rel="noopener noreferrer">Read the full privacy policy</a></p>
+      <p>Captured URLs, request headers, page origins and titles are stored only in your browser's local extension storage (<code>chrome.storage.local</code>) on your device. Capture has no analytics, telemetry or advertising. Optional playback contacts media source servers. URLs can contain access tokens, and copied or exported records can contain sensitive information.</p>
+      <p>Sensitive headers such as <code>Cookie</code> and <code>Authorization</code> are redacted by default. You can change that in settings, at your own risk. Clearing your browser data or using “Clear captured URLs” removes stored entries.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Publisher and support</h2>
+      <p>Publisher: <a href="https://github.com/vtuli8709" target="_blank" rel="noopener noreferrer">vtuli8709</a></p>
+      <p>Privacy, support and copyright inquiries: <a href="mailto:vishaltuli09@gmail.com">vishaltuli09@gmail.com</a></p>
+    </section>
+
+    <section class="panel">
+      <h2>Known limitations</h2>
+      <ul>
+        <li>Signed URLs with expiry tokens may stop working shortly after capture.</li>
+        <li>Some hosts require the original headers or cookies; a bare URL may not play in an external player.</li>
+        <li>DASH URLs can be detected and copied, but DASH playback in the VLC helper is unsupported.</li>
+        <li>DRM-protected streams cannot be extracted.</li>
+        <li>URLs hidden inside obfuscated scripts or <code>blob:</code> URLs may not be detected.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="options.js" defer></script>
+</body>
+</html>

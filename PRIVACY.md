@@ -42,4 +42,3 @@ The installer also saves the chosen VLC executable path in local `native-host/co
 Publisher: **vtuli8709** ([GitHub](https://github.com/vtuli8709))
 
 For privacy questions, support, or copyright concerns, contact **vishaltuli09@gmail.com**.
-
