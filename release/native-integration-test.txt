@@ -1,0 +1,11 @@
+PASS temporary helper installation with detected Node/VLC and isolated extension ID
+PASS Chrome native messaging -> packaged helper -> proxy -> VLC; decoded video frames verified
+PASS Same window reuses the managed VLC process
+PASS unsupported DASH produces a native error
+PASS private-network playback rejection
+PASS repeat setup/update
+PASS uninstall removes registration/config/state and native messaging fails cleanly
+PASS reinstall restores native communication
+
+Current Windows account only; not a fresh Windows VM. Extracted scripts use a separate test-only native-host name; production registration is unchanged.
+Media: MDN interactive-examples CC0 flower.mp4 test sample; https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/video

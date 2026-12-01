@@ -133,3 +133,5 @@ Run each `tests/*.cjs` file with Node. `command-and-redirect.cjs` additionally r
 [Privacy policy](https://github.com/vtuli8709/stream-url-extractor/blob/main/PRIVACY.md) · [Windows helper ZIP](https://github.com/vtuli8709/stream-url-extractor/raw/refs/heads/main/dist/stream-url-extractor-1.3.1-windows-helper.zip) · [Chrome ZIP](https://github.com/vtuli8709/stream-url-extractor/raw/refs/heads/main/dist/stream-url-extractor-1.3.1-chrome.zip)
 
 Version 1.3.1 is a release candidate; fresh-Windows installation/native-playback checks remain open.
+
+Packaged helper integration passed on the existing Windows account using a separate test registration: native messaging, video decoding, Same window, expected errors, update, uninstall and reinstall. Fresh-Windows validation remains pending. See release/native-integration-test.txt.

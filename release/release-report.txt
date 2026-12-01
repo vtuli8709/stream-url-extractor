@@ -28,12 +28,24 @@ AUTOMATED CHECKS — PASSED ON THIS LAPTOP
 - Archive allowlists and extension file references verified; SHA-256 hashes supplied.
 
 USER OBSERVATION
-The user previously confirmed VLC playback after the port 7060 fix. The final 1.3.1 helper has not received a new end-to-end live VLC playback check.
+The user confirmed visible playback during the final packaged-helper integration test. VLC video decoding was also verified programmatically using the MDN CC0 flower.mp4 sample. Earlier sample URLs returned HTTP 404/403 and were rejected as failed test sources, not counted as playback passes.
+
+PACKAGED HELPER INTEGRATION — PASSED ON CURRENT WINDOWS ACCOUNT
+Extracted Windows helper ZIP used with a separate test-only native-host name and an isolated Chromium profile; production registration was not overwritten.
+- Actual setup, dependency/VLC detection, and Chrome native messaging succeeded.
+- Proxy-to-VLC video decoding verified with MDN CC0 flower.mp4 (HTTP 206 preflight).
+- Same window reused the managed VLC process.
+- DASH and private-network requests returned explicit errors.
+- Repeat setup/update succeeded.
+- Actual uninstall removed test registry entries and generated config/state/manifest; subsequent native calls failed cleanly.
+- Reinstall restored native communication.
+- Temporary registrations, generated configuration, owned player and test proxy processes were cleaned up.
+This does not replace a fresh Windows account/VM test. No such environment was available on this laptop.
 
 REMAINING MANUAL RELEASE GATES — NOT PASSED YET
 1. Fresh Windows account/VM: install Chrome, a supported maintained Node release and VLC; install the packaged extension; obtain its actual ID; extract helper to a user-writable permanent folder; run setup with that ID. Verify first playback and messages for missing Node, missing VLC and invalid IDs.
 2. Test owned/authorized HLS and MP4: New window, Same window, Pause/resume, copied commands, redirected playlists and expired tokens. Verify unsupported DASH/private-network errors are clear. Proxy fetch errors after VLC launch currently appear through VLC rather than a persistent extension status UI.
-3. Update an older helper installation, restart Chrome and retest. Close managed VLC windows, uninstall helper, wait for idle proxies, and verify native calls fail cleanly. Reinstall and confirm recovery. Do not run uninstall against the current working setup just to claim completion.
+3. Temporary installation/update/uninstall/reinstall round trip passed on the current account. Still test upgrading a real older installation and repeat on fresh Windows. Production registration was preserved.
 4. Policy published in public GitHub repository: https://github.com/vtuli8709/stream-url-extractor/blob/main/PRIVACY.md. GitHub Pages is unnecessary for the rendered policy URL and has not been enabled.
 5. Provide the permanent separate helper download and final published extension ID in user setup instructions. Validate the Web Store's current privacy categories against actual behavior.
 6. Keep copyright/legal status marked unresolved; passing technical tests or a store review is not legal clearance.
