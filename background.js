@@ -166,14 +166,15 @@ function safeAdd(api, listener, filter, specs) {
 }
 
 safeAdd(chrome.webRequest.onBeforeRequest, (details) => {
-  const { url, requestId, tabId, initiator } = details;
+  const { url, requestId, tabId, initiator, originUrl } = details;
   if (!url || !/^https?:\/\//i.test(url) || IGNORED_SCHEMES.test(url)) return;
   if (!STREAM_EXT_RE.test(url)) return;
   upsert({
     id: requestId,
     url,
     type: classify(url),
-    origin: initiator || '',
+    origin: initiator || originUrl || '',
+    pageUrl: originUrl || initiator || '',
     tabId,
     source: 'network',
     status: 'detected'
@@ -204,7 +205,7 @@ safeAdd(chrome.webRequest.onBeforeSendHeaders, (details) => {
 }, { urls: ['<all_urls>'] }, ['requestHeaders', 'extraHeaders']);
 
 safeAdd(chrome.webRequest.onHeadersReceived, (details) => {
-  const { requestId, url, tabId, initiator, responseHeaders = [], statusCode } = details;
+  const { requestId, url, tabId, initiator, originUrl, responseHeaders = [], statusCode } = details;
   if (statusCode >= 400) return;
   if (!/^https?:\/\//i.test(url) || IGNORED_SCHEMES.test(url)) return;
   const ctHeader = responseHeaders.find(
@@ -217,7 +218,8 @@ safeAdd(chrome.webRequest.onHeadersReceived, (details) => {
     url,
     type: classify(url, contentType),
     contentType,
-    origin: initiator || '',
+    origin: initiator || originUrl || '',
+    pageUrl: originUrl || initiator || '',
     tabId,
     source: 'network',
     status: 'confirmed'

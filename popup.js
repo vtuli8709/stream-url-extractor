@@ -130,10 +130,14 @@ async function stopBrowserStream(item) {
 async function playInVlc(item, mode = 'new') {
   toast(mode === 'new' ? 'Opening VLC in a new window…' : 'Switching VLC to this stream…');
   try {
+    const h = item.headers || {};
+    const referer = h.Referer || h.referer || item.pageUrl || item.origin || '';
+    const userAgent = h['User-Agent'] || h['user-agent'] || '';
     const result = await chrome.runtime.sendNativeMessage('com.streamurl.player', {
       type: 'play',
       url: item.url,
-      referer: item.pageUrl || item.origin || '',
+      referer,
+      userAgent,
       mode
     });
     if (result && result.ok) {
@@ -143,7 +147,7 @@ async function playInVlc(item, mode = 'new') {
       toast(`Launcher error: ${(result && result.error) || 'unknown'}`);
     }
   } catch (error) {
-    toast('VLC launcher not installed - run setup-native-host.ps1');
+    toast('VLC launcher not installed - run setup-native-host.ps1 (Chromium) or setup-native-host-firefox.ps1 (Firefox)');
   }
 }
 

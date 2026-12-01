@@ -21,14 +21,14 @@ async function destination(value) {
   if (!addresses.length || addresses.some(x=>!publicAddress(x.address))) throw Error('Non-public destination blocked');
   return {url, address:addresses[0].address};
 }
-async function upstream(value, referer, range, redirects=0) {
+async function upstream(value, referer, range, redirects=0, userAgent='') {
   const {url,address} = await destination(value);
   const response = await new Promise((resolve,reject)=> {
     const request = (url.protocol==='https:'?https:http).get(url, {
       agent:false,
       family: 4,
       lookup: (_host,options,callback)=>options.all ? callback(null,[{address,family:4}]) : callback(null,address,4),
-      headers: {Accept:'*/*','User-Agent':'StreamURLPlayer/1.3.1', ...(referer?{Referer:referer}:{}), ...(range?{Range:range}:{})}
+      headers: {Accept:'*/*','User-Agent':userAgent||'StreamURLPlayer/1.3.1', ...(referer?{Referer:referer}:{}), ...(range?{Range:range}:{})}
     }, resolve);
     request.on('error',reject);
     request.setTimeout(20000,()=>request.destroy(Error('Upstream timeout')));
@@ -36,11 +36,11 @@ async function upstream(value, referer, range, redirects=0) {
   if ([301,302,303,307,308].includes(response.statusCode)) {
     response.resume();
     if (redirects>=5 || !response.headers.location) throw Error('Redirect limit');
-    return upstream(new URL(response.headers.location,url).href,referer,range,redirects+1);
+    return upstream(new URL(response.headers.location,url).href,referer,range,redirects+1,userAgent);
   }
   return {response,url};
 }
-async function startSession(target, referer='') {
+async function startSession(target, referer='', userAgent='') {
   await destination(target);
   if (referer) { const u=new URL(referer); if(!['http:','https:'].includes(u.protocol)||/[\r\n\0]/.test(referer)) throw Error('Invalid Referer'); }
   const secret=randomBytes(32).toString('hex');
@@ -68,7 +68,7 @@ async function startSession(target, referer='') {
     if(range&&!/^bytes=\d*-\d*$/.test(range)) {res.writeHead(400);return res.end();}
     active++;lastUsed=Date.now(); let response;
     try {
-      const result=await upstream(resources.get(match[2]),referer,range); response=result.response;
+      const result=await upstream(resources.get(match[2]),referer,range,0,userAgent); response=result.response;
       res.on('close',()=>response.destroy());
       const ct=response.headers['content-type']||'application/octet-stream';
       if(/dash\+xml/i.test(ct)||/\.mpd$/i.test(result.url.pathname)) throw Error('DASH playback is not supported by the helper');
@@ -97,7 +97,7 @@ async function startSession(target, referer='') {
 module.exports={publicAddress,destination,startSession};
 if(require.main===module) {
   process.once('message',async message=> {
-    try {const session=await startSession(message.url,message.referer);process.send({ok:true,url:session.url});process.disconnect();}
+    try {const session=await startSession(message.url,message.referer,message.userAgent);process.send({ok:true,url:session.url});process.disconnect();}
     catch(error) {process.send({ok:false,error:error.message},()=>process.exit(1));}
   });
 }

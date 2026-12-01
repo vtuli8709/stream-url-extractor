@@ -23,6 +23,12 @@ let VLC;
 const ROOT = path.resolve(__dirname, '..');
 const PROXY_SCRIPT = path.join(ROOT, 'tools', 'stream-proxy.js');
 const STATE_PATH = path.join(__dirname, 'state.json');
+const LOG_PATH = path.join(__dirname, 'host.log');
+
+function log(...parts) {
+  try { fs.appendFileSync(LOG_PATH, `${new Date().toISOString()} ${parts.join(' ')}\n`); }
+  catch (_) { /* logging is best-effort */ }
+}
 
 function readMessage() {
   const header = Buffer.alloc(4);
@@ -113,6 +119,10 @@ function httpCommand(port, command, input) {
   });
 }
 
+function quoteWindows(arg) {
+  return '"' + String(arg).replace(/"/g, '\\"') + '"';
+}
+
 async function launchManaged(url, referer) {
   const port = await findFreePort();
   const args = [
@@ -123,16 +133,34 @@ async function launchManaged(url, referer) {
     '--http-password', PASSWORD,
     url
   ];
-  const player = spawn(VLC, args, {
-    detached: true,
-    stdio: 'ignore',
-    windowsHide: false
-  });
-  await new Promise((resolve, reject) => { player.once('spawn', resolve); player.once('error', reject); });
-  player.unref();
-  writeState({ port, pid: player.pid, password: PASSWORD });
+  const vlcLog = path.join(__dirname, 'vlc-log.txt');
+  args.push('--file-logging', '--logfile', vlcLog, '--log-verbose=2');
+  log('spawn VLC', VLC, args.map(a => String(a).slice(0, 120)).join(' '));
 
-  for (let attempt = 0; attempt < 12; attempt++) {
+  let vlcPid = null;
+  if (process.platform === 'win32') {
+    // Firefox launches native hosts in a Windows Job Object that kills child
+    // processes on exit. `start` opens VLC in a NEW process outside that job.
+    // `start` opens VLC in a NEW process outside any Windows Job Object.
+    // Pass `start`, an empty title, and args as separate argv entries.
+    const launcher = spawn('cmd.exe', ['/d', '/c', 'start', '""', VLC, ...args], { detached: true, stdio: 'ignore', windowsHide: false });
+    launcher.unref();
+    log('VLC started via Windows start', VLC);
+  } else {
+    const player = spawn(VLC, args, { detached: true, stdio: 'ignore', windowsHide: false });
+    await new Promise((resolve, reject) => {
+      player.once('spawn', resolve);
+      player.once('error', error => { log('spawn error', error.message); reject(error); });
+    });
+    player.unref();
+    vlcPid = player.pid;
+    log('VLC spawned pid', String(player.pid));
+    player.once('exit', (code, signal) => log('VLC exited', `code=${code}`, `signal=${signal || ''}`));
+  }
+
+  // Readiness is proven by VLC's local HTTP control port, not a PID.
+  writeState({ port, pid: vlcPid, password: PASSWORD });
+  for (let attempt = 0; attempt < 16; attempt++) {
     if (await httpCommand(port, '')) return port;
     await delay(250);
   }
@@ -153,9 +181,12 @@ async function main() {
     return;
   }
 
+  log('invoked', JSON.stringify({ type: message.type, mode: message.mode, url: String(message.url || '').slice(0, 200), referer: message.referer || '' }));
   const mode = message.mode === 'same' ? 'same' : 'new';
   VLC = resolveVlc();
-  const referer = typeof message.referer === 'string' ? message.referer : '';
+  log('resolved VLC', VLC);
+  const referer = (typeof message.referer === 'string' && message.referer) ? message.referer : (process.env.STREAM_REFERER || '');
+  const userAgent = typeof message.userAgent === 'string' ? message.userAgent : '';
   if (/\.mpd(?:[?#]|$)/i.test(message.url)) throw Error('DASH playback is not supported by the helper');
   const localUrl = await new Promise((resolve, reject) => {
     const proxy = fork(PROXY_SCRIPT, [], { detached: true, stdio: ['ignore','ignore','ignore','ipc'], windowsHide: true });
@@ -164,15 +195,16 @@ async function main() {
     proxy.once('exit', () => { clearTimeout(timer); reject(Error('Proxy exited before startup')); });
     proxy.once('message', result => {
       clearTimeout(timer);
+      log('proxy message', JSON.stringify(result).slice(0, 500));
       if (!result.ok) { proxy.kill(); reject(Error(result.error)); return; }
       proxy.unref(); resolve(result.url);
     });
-    proxy.send({ url: message.url, referer });
+    proxy.send({ url: message.url, referer, userAgent });
   });
 
   if (mode === 'same') {
     const state = readState();
-    if (state && typeof state.password === 'string' && pidAlive(state.pid) && await portOpen(state.port)) {
+    if (state && typeof state.password === 'string' && (pidAlive(state.pid) || await portOpen(state.port)) && await portOpen(state.port)) {
       PASSWORD = state.password;
       const accepted = await sendToManaged(state.port, localUrl);
       sendMessage({ ok: accepted, mode, reused: true });
@@ -188,8 +220,9 @@ async function main() {
 }
 
 main()
-  .then(() => process.exit(0))
+  .then(() => { /* let Node exit naturally; do NOT kill the detached VLC child */ })
   .catch(error => {
+    log('ERROR', error.message);
     sendMessage({ ok: false, error: error.message });
     process.exit(0);
   });

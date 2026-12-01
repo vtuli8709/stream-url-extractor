@@ -1,6 +1,15 @@
 native-host/state.json
 native-host/config.json
 native-host/host-manifest.json
+native-host/firefox-host-manifest.json
+native-host/host.log
+native-host/vlc-log.txt
+native-host/host.cmd
 node_modules/
 *.zip
-native-host/host.cmd
+*.xpi
+dist-cross/
+dist-github/
+
+__pycache__/
+*.pyc
