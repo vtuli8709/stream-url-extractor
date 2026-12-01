@@ -1,0 +1,31 @@
+FRESH WINDOWS VALIDATION — PASSED
+Run: https://github.com/vtuli8709/stream-url-extractor/actions/runs/46570316023
+Commit tested: 36e7d02b559146a68fb520f0ff3d4aca63cecfa5
+Environment: fresh GitHub-hosted windows-2022 VM; Node.js 22; installed VLC; isolated Chromium profile.
+Packages: published 1.3.1 Chrome and Windows-helper ZIPs, extracted without code changes.
+
+PASS paused startup, DOM/network capture, queued pause, enabled capture
+PASS PowerShell quoting and header control-character rejection
+PASS public nonstandard ports, private nonstandard port rejection
+PASS private destination restrictions, session token, Host/Origin checks, legacy endpoint rejection
+PASS six JavaScript syntax checks
+PASS actual PowerShell parser roundtrip: mpv
+PASS actual PowerShell parser roundtrip: ffmpeg
+PASS pinned DNS lookup and redirect-to-private rejection
+PASS extensionless MP4/HLS/DASH headers and completion ordering
+PASS non-media and failed-request cleanup
+PASS redaction changes and pause cleanup
+PASS bounded cache and stale metadata expiration
+PASS redirect URL isolation
+PASS native messaging framing and invalid-request error without spawning VLC
+PASS custom, missing custom, registry, x86, PATH and missing VLC detection
+PASS fresh-VM production helper installation with detected Node/VLC and isolated extension ID
+PASS Chrome native messaging -> packaged helper -> proxy -> VLC; decoded video frames verified
+PASS Same window reuses the managed VLC process
+PASS unsupported DASH produces a native error
+PASS private-network playback rejection
+PASS repeat setup/update
+PASS uninstall removes registration/config/state and native messaging fails cleanly
+PASS reinstall restores native communication
+
+Limit: automated Windows Server/admin VM, not a consumer Windows 10/11 standard-user desktop test. This is technical validation, not legal clearance or Chrome Web Store approval.

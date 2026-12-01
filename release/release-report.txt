@@ -1,3 +1,36 @@
+FRESH WINDOWS VALIDATION — PASSED
+Run: https://github.com/vtuli8709/stream-url-extractor/actions/runs/46570316023
+Commit tested: 36e7d02b559146a68fb520f0ff3d4aca63cecfa5
+Environment: fresh GitHub-hosted windows-2022 VM; Node.js 22; installed VLC; isolated Chromium profile.
+Packages: published 1.3.1 Chrome and Windows-helper ZIPs, extracted without code changes.
+
+PASS paused startup, DOM/network capture, queued pause, enabled capture
+PASS PowerShell quoting and header control-character rejection
+PASS public nonstandard ports, private nonstandard port rejection
+PASS private destination restrictions, session token, Host/Origin checks, legacy endpoint rejection
+PASS six JavaScript syntax checks
+PASS actual PowerShell parser roundtrip: mpv
+PASS actual PowerShell parser roundtrip: ffmpeg
+PASS pinned DNS lookup and redirect-to-private rejection
+PASS extensionless MP4/HLS/DASH headers and completion ordering
+PASS non-media and failed-request cleanup
+PASS redaction changes and pause cleanup
+PASS bounded cache and stale metadata expiration
+PASS redirect URL isolation
+PASS native messaging framing and invalid-request error without spawning VLC
+PASS custom, missing custom, registry, x86, PATH and missing VLC detection
+PASS fresh-VM production helper installation with detected Node/VLC and isolated extension ID
+PASS Chrome native messaging -> packaged helper -> proxy -> VLC; decoded video frames verified
+PASS Same window reuses the managed VLC process
+PASS unsupported DASH produces a native error
+PASS private-network playback rejection
+PASS repeat setup/update
+PASS uninstall removes registration/config/state and native messaging fails cleanly
+PASS reinstall restores native communication
+
+Limit: automated Windows Server/admin VM, not a consumer Windows 10/11 standard-user desktop test. This is technical validation, not legal clearance or Chrome Web Store approval.
+
+--- EARLIER TEST DETAILS AND REMAINING CHECKS ---
 STREAM URL EXTRACTOR 1.3.1 — RELEASE CANDIDATE
 Prepared November 30, 2026 (America/New_York)
 Publisher: vtuli8709 | Support: vishaltuli09@gmail.com
@@ -40,12 +73,12 @@ Extracted Windows helper ZIP used with a separate test-only native-host name and
 - Actual uninstall removed test registry entries and generated config/state/manifest; subsequent native calls failed cleanly.
 - Reinstall restored native communication.
 - Temporary registrations, generated configuration, owned player and test proxy processes were cleaned up.
-This does not replace a fresh Windows account/VM test. No such environment was available on this laptop.
+A subsequent fresh GitHub-hosted Windows VM test passed; see release/fresh-windows-validation.txt. No VM was added to this laptop.
 
-REMAINING MANUAL RELEASE GATES — NOT PASSED YET
-1. Fresh Windows account/VM: install Chrome, a supported maintained Node release and VLC; install the packaged extension; obtain its actual ID; extract helper to a user-writable permanent folder; run setup with that ID. Verify first playback and messages for missing Node, missing VLC and invalid IDs.
+REMAINING MANUAL RELEASE CHECKS
+1. Fresh hosted Windows VM validation PASSED: https://github.com/vtuli8709/stream-url-extractor/actions/runs/46570316023. Production packaged native host, video decoding, Same window, update, uninstall and reinstall passed. A consumer Windows 10/11 standard-user desktop remains outside this automated test.
 2. Test owned/authorized HLS and MP4: New window, Same window, Pause/resume, copied commands, redirected playlists and expired tokens. Verify unsupported DASH/private-network errors are clear. Proxy fetch errors after VLC launch currently appear through VLC rather than a persistent extension status UI.
-3. Temporary installation/update/uninstall/reinstall round trip passed on the current account. Still test upgrading a real older installation and repeat on fresh Windows. Production registration was preserved.
+3. Installation/update/uninstall/reinstall also passed on the fresh Windows VM. Upgrading a real older production installation remains a separate manual compatibility check.
 4. Policy published in public GitHub repository: https://github.com/vtuli8709/stream-url-extractor/blob/main/PRIVACY.md. GitHub Pages is unnecessary for the rendered policy URL and has not been enabled.
 5. Provide the permanent separate helper download and final published extension ID in user setup instructions. Validate the Web Store's current privacy categories against actual behavior.
 6. Keep copyright/legal status marked unresolved; passing technical tests or a store review is not legal clearance.
