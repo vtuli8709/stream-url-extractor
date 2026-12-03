@@ -12,7 +12,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   captureEnabled: true,
   redactSensitive: true,
   maxEntries: 300,
-  focusMode: true,
+  focusMode: false,
   stopOnPlay: true
 });
 

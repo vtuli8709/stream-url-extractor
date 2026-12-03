@@ -11,7 +11,7 @@ const DEFAULTS = {
   captureEnabled: true,
   redactSensitive: true,
   maxEntries: 300,
-  focusMode: true,
+  focusMode: false,
   stopOnPlay: true
 };
 
@@ -27,7 +27,7 @@ async function load() {
   const stored = await chrome.storage.local.get('settings');
   settings = { ...DEFAULTS, ...(stored.settings || {}) };
   captureEl.checked = !!settings.captureEnabled;
-  focusEl.checked = settings.focusMode !== false;
+  focusEl.checked = !!settings.focusMode;
   stopEl.checked = settings.stopOnPlay !== false;
   redactEl.checked = !!settings.redactSensitive;
   maxEl.value = settings.maxEntries;

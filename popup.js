@@ -12,7 +12,7 @@ let settings = {
   captureEnabled: true,
   redactSensitive: true,
   maxEntries: 300,
-  focusMode: true,
+  focusMode: false,
   stopOnPlay: true
 };
 
@@ -151,6 +151,39 @@ async function playInVlc(item, mode = 'new') {
   }
 }
 
+/* Send an already-captured stream to the standalone app over localhost.
+ * No raw Cookie/Authorization; only allowlisted headers; nothing persisted. */
+async function sendToApp(item) {
+  const h = item.headers || {};
+  const headerObj = {};
+  for (const [key, value] of headerEntries(item)) headerObj[key] = value;
+  const pick = (name) => h[name] || h[name.toLowerCase()] || '';
+  const payload = {
+    url: item.url,
+    type: item.type || 'OTHER',
+    channelName: item.pageTitle || item.origin || '',
+    pageTitle: item.pageTitle || '',
+    pageUrl: item.pageUrl || item.origin || '',
+    origin: item.origin || '',
+    referer: pick('Referer') || item.pageUrl || item.origin || '',
+    userAgent: pick('User-Agent'),
+    headers: headerObj
+  };
+  try {
+    const res = await fetch('http://127.0.0.1:47615/stream', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res && res.ok) {
+      await stopBrowserStream(item);   // pause + mute in the source tab so only the app plays
+      toast('Sent to app - browser paused');
+    } else toast('App rejected it - is the app running?');
+  } catch (_) {
+    toast('Could not reach app on 127.0.0.1:47615 - start the app');
+  }
+}
+
 function streamRank(item) {
   try {
     const expires = Number(new URL(item.url).searchParams.get('expires'));
@@ -230,6 +263,7 @@ function render() {
         <div class="url playable" data-action="play" data-id="${id}" title="Click to play in VLC">${url}</div>
         ${meta ? `<div class="meta">${meta}</div>` : ''}
         <div class="card-actions">
+          <button class="mini" data-action="send-to-app" data-id="${id}" title="Send this stream to the Stream URL Extractor app and play it in-app">Send to app</button>
           <button class="mini play" data-action="play-new" data-id="${id}" title="Open in a separate VLC window">▶ New window</button>
           <button class="mini play alt" data-action="play-same" data-id="${id}" title="Replace what is playing in the existing VLC window">▶ Same window</button>
           <button class="mini" data-action="copy-url" data-id="${id}">Copy URL</button>
@@ -308,6 +342,7 @@ listEl.addEventListener('click', async (event) => {
   if (!item) return;
   switch (control.dataset.action) {
     case 'play': return playInVlc(item, 'new');
+    case 'send-to-app': return sendToApp(item);
     case 'play-new': return playInVlc(item, 'new');
     case 'play-same': return playInVlc(item, 'same');
     case 'copy-url': return copyText(item.url, 'URL');
