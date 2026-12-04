@@ -263,7 +263,7 @@ function render() {
         <div class="url playable" data-action="play" data-id="${id}" title="Click to play in VLC">${url}</div>
         ${meta ? `<div class="meta">${meta}</div>` : ''}
         <div class="card-actions">
-          <button class="mini" data-action="send-to-app" data-id="${id}" title="Send this stream to the Stream URL Extractor app and play it in-app">Send to app</button>
+          <button class="mini" data-action="send-to-app" data-id="${id}" title="Send this stream to the Nookstead app and play it in-app">Send to app</button>
           <button class="mini play" data-action="play-new" data-id="${id}" title="Open in a separate VLC window">▶ New window</button>
           <button class="mini play alt" data-action="play-same" data-id="${id}" title="Replace what is playing in the existing VLC window">▶ Same window</button>
           <button class="mini" data-action="copy-url" data-id="${id}">Copy URL</button>
