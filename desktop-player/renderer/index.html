@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
+                 img-src 'self' data: blob: http: https:;
+                 media-src 'self' blob: data: http: https:;
+                 connect-src 'self' blob: data: http: https:;
+                 worker-src 'self' blob:;
+                 object-src 'none'; base-uri 'none'; frame-src 'none'; form-action 'none';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nookstead Player</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Nookstead Player</h1>
+    <p class="tagline">Enter a URL → extract eligible stream URLs + channel name → play in-app.</p>
+  </header>
+
+  <section class="input-bar">
+    <input id="urlInput" type="url" placeholder="https://example.com/page-with-media" autocomplete="off" spellcheck="false" />
+    <button id="extractBtn" type="button">Extract</button>
+  </section>
+
+  <div class="options">
+    <label><input id="focusMode" type="checkbox" checked /> Focus mode (hide segments, collapse signed duplicates)</label>
+    <label><input id="visibleCapture" type="checkbox" /> Visible capture (pass any check / click play)</label>
+    <button id="clearCaptureBtn" class="ghost" type="button" title="Clear cookies and site data saved by Visible capture">Clear capture login</button>
+    <label><input id="autoplayOnSend" type="checkbox" checked /> Auto-play on send</label>
+    <button id="sidebarToggle" class="ghost" type="button" title="Toggle eligible streams sidebar">Show streams</button>
+    <span id="status" class="status" role="status" aria-live="polite"></span>
+    <span id="bridgeStatus" class="bridge" title="Browser extension connection">Extension: not connected</span>
+  </div>
+
+  <p class="notice">
+    Neutral network inspection for <strong>authorized use only</strong>. No circumvention: no token generation,
+    geo/paywall bypass, or DRM handling. DRM-protected streams can't be extracted. Signed URLs may expire.
+    Visible capture keeps your own login on this device until you press <em>Clear capture login</em>.
+    Everything stays on your device; no telemetry.
+  </p>
+
+  <main class="layout sidebar-hidden" id="layout">
+    <section class="player-pane" id="playerPane">
+      <video id="player" controls controlsList="nofullscreen" playsinline preload="metadata"></video>
+      <div class="player-nav" id="playerNav">
+        <button id="prevBtn" class="ghost" type="button" title="Previous stream">◀ Previous</button>
+        <button id="nextBtn" class="ghost" type="button" title="Next stream">Next ▶</button>
+        <button id="playPauseBtn" class="ghost" type="button" title="Play">▶ Play</button>
+        <button id="stopBtn" class="ghost" type="button" title="Stop">■ Stop</button>
+        <button id="fullscreenBtn" class="ghost" type="button" title="Fullscreen (drag Previous/Next to move)">⛶ Fullscreen</button>
+      </div>
+      <div id="nowPlaying" class="now-playing"></div>
+    </section>
+
+    <section class="results-pane">
+      <div class="results-head">
+        <h2>Eligible streams <span id="count" class="count"></span></h2>
+        <div id="channel" class="channel"></div>
+      </div>
+      <div id="results" class="results"></div>
+    </section>
+  </main>
+
+  <section class="saved-pane">
+    <label class="cat-filter">Category <select id="categoryFilter"></select></label>
+    <label class="cat-filter">Status <select id="statusFilter"><option value="all">All</option><option value="live">Live only</option><option value="problem">Down / Expired</option><option value="unknown">Not checked</option></select></label>
+    <label class="cat-filter">Sort <select id="savedSort"><option value="savedAt">Saved (newest)</option><option value="status">Status (Live first)</option><option value="title">Title</option><option value="channelName">Channel</option><option value="category">Category</option><option value="url">URL</option></select></label>
+    <h2>Saved <button id="scanAllBtn" class="ghost" type="button" title="Check all saved streams">Scan all</button> <button id="savedExportBtn" class="ghost" type="button">Export</button> <button id="savedImportBtn" class="ghost" type="button">Import</button></h2>
+    <div id="saved" class="saved"></div>
+  </section>
+
+  <script src="vendor/hls.min.js"></script>
+  <script src="vendor/dash.all.min.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

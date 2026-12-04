@@ -4,6 +4,10 @@ A neutral, general-purpose browser extension (Manifest V3) that shows media stre
 
 > Capture observes browser requests. Optional VLC playback fetches media from source servers through an authenticated local proxy and rewrites HLS playlists. Use only content you own or are authorized to access.
 
+## Nookstead Player for Windows
+
+Download the [original Nookstead Player 1.0.0 for Windows x64](https://github.com/vtuli8709/stream-url-extractor/releases/tag/nookstead-player-v1.0.0). Extract the entire ZIP, then open `Nookstead Player.exe`. The desktop app includes the dark player interface, URL extraction, visible capture, and in-app playback. Its source is in [`desktop-player/`](desktop-player/).
+
 ## Features
 
 - Captures HLS (` .m3u8`), DASH (` .mpd`), MP4/WebM/MKV, and HLS segment (`.ts`/`.m4s`) URLs from network requests.
