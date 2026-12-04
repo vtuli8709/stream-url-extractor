@@ -1,6 +1,6 @@
 # Terms of Use / Disclaimer
 
-Stream URL Extractor is a general-purpose network inspection utility. By installing or using it you agree to the following:
+Nookstead is a general-purpose network inspection utility. By installing or using it you agree to the following:
 
 1. **Authorized use only.** Use the extension only with content that you own or that you are expressly authorized to access.
 2. **No circumvention.** Do not use it to bypass DRM, access controls, geo-restrictions, paywalls, logins, rate limits, or any other protection or authorization mechanism. The extension contains no circumvention features.
