@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Nookstead** stores data only on your device.
+**Stream URL Extractor** stores data only on your device.
 
 ## What is stored
 
