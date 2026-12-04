@@ -1,4 +1,4 @@
-# Nookstead
+# Stream URL Extractor
 
 A neutral, general-purpose browser extension (Manifest V3) that shows media stream URLs already requested by the pages you visit. It is intended for debugging, inspection, and use with content you own or are authorized to access.
 
