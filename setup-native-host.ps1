@@ -52,7 +52,7 @@ $quotedNode = $nodePath.Replace('%', '%%')
 [IO.File]::WriteAllText($hostCmd, "@echo off`r`n`"$quotedNode`" `"%~dp0host.js`"`r`n", [Text.UTF8Encoding]::new($false))
 $config = @{ vlcPath = $VlcPath } | ConvertTo-Json
 [IO.File]::WriteAllText((Join-Path $hostDir 'config.json'), $config, [Text.UTF8Encoding]::new($false))
-$object = [ordered]@{ name=$hostName; description='Stream URL Extractor - VLC playback'; path=$hostCmd; type='stdio'; allowed_origins=@("chrome-extension://$ExtensionId/") }
+$object = [ordered]@{ name=$hostName; description='Nookstead - VLC playback'; path=$hostCmd; type='stdio'; allowed_origins=@("chrome-extension://$ExtensionId/") }
 [IO.File]::WriteAllText($manifest, ($object | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
 foreach ($registryPath in @("Software\Google\Chrome\NativeMessagingHosts\$hostName", "Software\Microsoft\Edge\NativeMessagingHosts\$hostName")) {
     $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($registryPath)
