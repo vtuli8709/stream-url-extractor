@@ -31,7 +31,7 @@ if ($ExtensionId -cnotmatch '^[a-p]{32}$') { throw 'Pass -ExtensionId with the 3
 if (-not $PSCmdlet.ShouldProcess($hostDir, 'Register Opera native host')) { return }
 
 [IO.File]::WriteAllText((Join-Path $hostDir 'config.json'), (@{ vlcPath = $VlcPath } | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
-$object = [ordered]@{ name=$hostName; description='Stream URL Extractor - VLC playback'; path=$hostCmd; type='stdio'; allowed_origins=@("chrome-extension://$ExtensionId/") }
+$object = [ordered]@{ name=$hostName; description='Nookstead - VLC playback'; path=$hostCmd; type='stdio'; allowed_origins=@("chrome-extension://$ExtensionId/") }
 [IO.File]::WriteAllText($manifest, ($object | ConvertTo-Json), [Text.UTF8Encoding]::new($false))
 
 $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey("Software\Opera Software\$OperaProfile\NativeMessagingHosts\$hostName")
