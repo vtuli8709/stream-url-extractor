@@ -1,8 +1,8 @@
-{
+﻿{
   "manifest_version": 3,
   "name": "Stream URL Extractor",
-  "short_name": "StreamURL",
-  "version": "1.4.0",
+  "short_name": "Stream URL Extractor",
+  "version": "1.4.1",
   "description": "A neutral network-inspection utility that lists media stream URLs requested by pages you visit. For authorized use only.",
   "minimum_chrome_version": "114",
   "permissions": [
@@ -13,7 +13,8 @@
     "nativeMessaging"
   ],
   "host_permissions": [
-    "<all_urls>"
+    "<all_urls>",
+    "http://127.0.0.1/*"
   ],
   "background": {
     "service_worker": "background.js"

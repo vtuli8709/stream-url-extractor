@@ -1,4 +1,4 @@
-# Privacy Policy
+﻿# Privacy Policy
 
 **Stream URL Extractor** stores data only on your device.
 

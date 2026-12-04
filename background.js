@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 /* Stream URL Extractor - background service worker
  * Observes media URLs that the browser already requests and stores them

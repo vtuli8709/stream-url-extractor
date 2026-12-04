@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 const listEl = document.getElementById('list');
 const searchEl = document.getElementById('search');
@@ -6,6 +6,11 @@ const countEl = document.getElementById('countLabel');
 const pauseBtn = document.getElementById('pauseBtn');
 const focusBtn = document.getElementById('focusBtn');
 const toastEl = document.getElementById('toast');
+const appBtn = document.getElementById('appBtn');
+
+const APP_BASE = 'http://127.0.0.1:47615';
+let appUp = false;              // is the standalone app running?
+let appSaved = new Set();       // URLs already in the app's saved library
 
 let streams = [];
 let settings = {
@@ -151,14 +156,14 @@ async function playInVlc(item, mode = 'new') {
   }
 }
 
-/* Send an already-captured stream to the standalone app over localhost.
- * No raw Cookie/Authorization; only allowlisted headers; nothing persisted. */
-async function sendToApp(item) {
+/* Build the handoff payload. No raw Cookie/Authorization; only allowlisted
+ * headers; nothing persisted by the extension. */
+function appPayload(item) {
   const h = item.headers || {};
   const headerObj = {};
   for (const [key, value] of headerEntries(item)) headerObj[key] = value;
   const pick = (name) => h[name] || h[name.toLowerCase()] || '';
-  const payload = {
+  return {
     url: item.url,
     type: item.type || 'OTHER',
     channelName: item.pageTitle || item.origin || '',
@@ -169,16 +174,99 @@ async function sendToApp(item) {
     userAgent: pick('User-Agent'),
     headers: headerObj
   };
+}
+
+async function appFetch(path, options = {}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
   try {
-    const res = await fetch('http://127.0.0.1:47615/stream', {
+    return await fetch(APP_BASE + path, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/* Ask the app for its status + saved library, then refresh the popup. */
+async function refreshApp() {
+  let statusError = '';
+  try {
+    const res = await appFetch('/status');
+    if (!res || !res.ok) throw new Error('status HTTP ' + (res ? res.status : 'none'));
+    const info = await res.json();
+    appUp = true;
+    appBtn.textContent = `App: connected${info && info.saved ? ` · ${info.saved} saved` : ''}`;
+    appBtn.title = 'App is running - click to bring it to front';
+    try {
+      const lib = await appFetch('/library');
+      if (lib && lib.ok) {
+        const data = await lib.json();
+        appSaved = new Set((data.streams || []).map(s => s && s.url).filter(Boolean));
+      }
+    } catch (_) { /* library is optional */ }
+  } catch (err) {
+    statusError = err && err.message ? err.message : String(err);
+    // /ping needs no origin or CORS: use it to tell "app down" from "status blocked".
+    let alive = false;
+    try { const p = await appFetch('/ping'); alive = !!(p && p.ok); } catch (_) {}
+    appUp = alive;
+    if (alive) {
+      appBtn.textContent = 'App: connected';
+      appBtn.title = 'App is running. Status detail unavailable: ' + statusError;
+    } else {
+      appSaved = new Set();
+      appBtn.textContent = 'App: not running';
+      appBtn.title = 'Start the Stream URL Extractor Player app to use Send to app';
+    }
+  }
+  render();
+}
+
+async function focusApp() {
+  if (!appUp) { await refreshApp(); }
+  if (!appUp) { toast('App is not running - start it first'); return; }
+  try {
+    await appFetch('/focus', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+    toast('App brought to front');
+  } catch (_) { toast('Could not reach the app'); }
+}
+
+/* Send an already-captured stream to the standalone app over localhost. */
+async function sendToApp(item) {
+  try {
+    const res = await appFetch('/stream', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(appPayload(item))
     });
     if (res && res.ok) {
       await stopBrowserStream(item);   // pause + mute in the source tab so only the app plays
+      appSaved.add(item.url);
+      appUp = true;
+      render();
       toast('Sent to app - browser paused');
     } else toast('App rejected it - is the app running?');
+  } catch (_) {
+    toast('Could not reach app on 127.0.0.1:47615 - start the app');
+  }
+}
+
+/* Send every shown stream that is not already in the app's library. */
+async function sendAllToApp() {
+  const items = visibleStreams().filter(item => item && item.url && !appSaved.has(item.url));
+  if (!items.length) { toast('Everything shown is already in the app'); return; }
+  try {
+    const res = await appFetch('/streams', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ streams: items.map(appPayload) })
+    });
+    if (!res || !res.ok) { toast('App rejected the batch - is the app running?'); return; }
+    const data = await res.json().catch(() => ({}));
+    const added = Number(data && data.added) || items.length;
+    for (const item of items) appSaved.add(item.url);
+    appUp = true;
+    render();
+    toast(`Sent ${added} stream${added === 1 ? '' : 's'} to the app`);
   } catch (_) {
     toast('Could not reach app on 127.0.0.1:47615 - start the app');
   }
@@ -253,6 +341,9 @@ function render() {
     const page = item.pageTitle ? ` · ${escapeHtml(item.pageTitle)}` : '';
     const meta = [origin + page, item.status === 'confirmed' ? 'confirmed' : '']
       .filter(Boolean).join(' · ');
+    const sendBtn = appSaved.has(item.url)
+      ? `<button class="mini" disabled title="Already in the app library">In app ✓</button>`
+      : `<button class="mini" data-action="send-to-app" data-id="${id}" title="Send this stream to the app and play it in-app">Send to app</button>`;
     return `
       <article class="card" data-id="${id}">
         <div class="card-head">
@@ -263,7 +354,7 @@ function render() {
         <div class="url playable" data-action="play" data-id="${id}" title="Click to play in VLC">${url}</div>
         ${meta ? `<div class="meta">${meta}</div>` : ''}
         <div class="card-actions">
-          <button class="mini" data-action="send-to-app" data-id="${id}" title="Send this stream to the Stream URL Extractor app and play it in-app">Send to app</button>
+          ${sendBtn}
           <button class="mini play" data-action="play-new" data-id="${id}" title="Open in a separate VLC window">▶ New window</button>
           <button class="mini play alt" data-action="play-same" data-id="${id}" title="Replace what is playing in the existing VLC window">▶ Same window</button>
           <button class="mini" data-action="copy-url" data-id="${id}">Copy URL</button>
@@ -393,6 +484,9 @@ document.getElementById('clearBtn').addEventListener('click', async () => {
 
 document.getElementById('scanBtn').addEventListener('click', scanTab);
 
+document.getElementById('sendAllBtn').addEventListener('click', sendAllToApp);
+appBtn.addEventListener('click', focusApp);
+
 document.getElementById('optionsBtn').addEventListener('click', () => {
   chrome.runtime.openOptionsPage();
 });
@@ -402,3 +496,4 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 loadState();
+refreshApp();

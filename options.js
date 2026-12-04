@@ -1,4 +1,4 @@
-'use strict';
+﻿'use strict';
 
 const captureEl = document.getElementById('captureEnabled');
 const focusEl = document.getElementById('focusMode');

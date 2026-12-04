@@ -1,4 +1,4 @@
-# Terms of Use / Disclaimer
+﻿# Terms of Use / Disclaimer
 
 Stream URL Extractor is a general-purpose network inspection utility. By installing or using it you agree to the following:
 

@@ -4,7 +4,7 @@ import argparse,zipfile,json,hashlib,shutil
 root=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser();parser.add_argument('--output',required=True);args=parser.parse_args()
 out=Path(args.output).resolve();out.mkdir(parents=True,exist_ok=True)
-version=json.loads((root/'manifest.json').read_text())['version']
+version=json.loads((root/'manifest.json').read_bytes())['version']
 extension=['manifest.json','background.js','content.js','popup.html','popup.js','popup.css','options.html','options.js','options.css','LICENSE','TERMS.md','PRIVACY.md']+[f'icons/icon{n}.png' for n in (16,32,48,128)]
 helper=['native-host/host.js','native-host/vlc-path.js','tools/stream-proxy.js','setup-native-host.ps1','uninstall-native-host.ps1','README.md','PRIVACY.md','TERMS.md','LICENSE']
 source=sorted(set(extension+helper+['.gitignore','tools/build-release.py']+[p.relative_to(root).as_posix() for p in (root/'tests').glob('*.cjs')]+[p.relative_to(root).as_posix() for p in (root/'release').glob('*') if p.is_file()]))
