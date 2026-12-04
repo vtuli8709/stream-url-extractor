@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "description": "Nookstead Player: enter a URL, extract eligible media stream URLs with channel name, play in-app. Neutral network inspection; authorized use only.",
   "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "33.4.11"
+  },
   "private": true,
   "license": "MIT",
   "dependencies": {
