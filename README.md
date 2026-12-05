@@ -1,6 +1,6 @@
 # Stream URL Extractor
 
-[![Firefox Add-on](https://img.shields.io/badge/Firefox%20Add--on-AMO-ff7139)](https://addons.mozilla.org/en-US/firefox/addon/84f6a570566045a5a2d5/)
+[![Firefox Add-on](https://img.shields.io/badge/Firefox%20Add--on-AMO-ff7139)](https://addons.mozilla.org/en-US/firefox/addon/stream-url-extractor/)
 [![GitHub release](https://img.shields.io/github/v/release/vtuli8709/stream-url-extractor?label=latest%20release)](https://github.com/vtuli8709/stream-url-extractor/releases)
 
 A neutral, general-purpose browser extension (Manifest V3) that shows media stream URLs already requested by the pages you visit. It is intended for debugging, inspection, and use with content you own or are authorized to access.
@@ -17,7 +17,7 @@ Everything below is prebuilt and attached to GitHub Releases. No build step is r
 | --- | --- | --- |
 | Chrome, Edge, Opera, Brave, Vivaldi | [stream-url-extractor-1.4.1-chrome.zip](https://github.com/vtuli8709/stream-url-extractor/releases/download/v1.4.1/stream-url-extractor-1.4.1-chrome.zip) | Unzip → `chrome://extensions` → Developer mode → **Load unpacked** → select the unzipped folder |
 | Microsoft Edge | [stream-url-extractor-1.4.1-edge.zip](https://github.com/vtuli8709/stream-url-extractor/releases/download/v1.4.1/stream-url-extractor-1.4.1-edge.zip) | Unzip → `edge://extensions` → Developer mode → **Load unpacked** |
-| Firefox (desktop) | [stream-url-extractor-1.4.1-firefox.xpi](https://github.com/vtuli8709/stream-url-extractor/releases/download/v1.4.1/stream-url-extractor-1.4.1-firefox.xpi) | `about:debugging` → **This Firefox** → **Load Temporary Add-on** → pick the .xpi (temporary; permanent install comes from AMO approval) |
+| Firefox (desktop) | [Stream URL Extractor on AMO](https://addons.mozilla.org/en-US/firefox/addon/stream-url-extractor/) · [stream-url-extractor-1.4.1-firefox.xpi](https://github.com/vtuli8709/stream-url-extractor/releases/download/v1.4.1/stream-url-extractor-1.4.1-firefox.xpi) | **Add to Firefox** from the AMO listing, or load the XPI through `about:debugging` → **This Firefox** → **Load Temporary Add-on** (temporary) |
 
 Release page with all checksums: [v1.4.1](https://github.com/vtuli8709/stream-url-extractor/releases/tag/v1.4.1)
 
@@ -39,7 +39,7 @@ Status reflects the current submission state. Listing URLs are added when each s
 
 | Browser | Store | Status | Listing |
 | --- | --- | --- | --- |
-| Firefox | [Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/84f6a570566045a5a2d5/) | Live (1.4.0) · 1.4.1 in review | https://addons.mozilla.org/en-US/firefox/addon/84f6a570566045a5a2d5/ |
+| Firefox | [Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/stream-url-extractor/) | Live ✅ (1.4.1) | https://addons.mozilla.org/en-US/firefox/addon/stream-url-extractor/ |
 | Edge | [Microsoft Edge Add-ons](https://partner.microsoft.com/dashboard/microsoftedge/overview) | Submitted 1.4.1 — **In review** (Store ID `0RDCK98FZ5G2`) | _TBD — added after approval_ |
 | Chrome | Chrome Web Store | Not submitted | _TBD_ |
 | Opera | Opera Add-ons | Not submitted | _TBD_ |
