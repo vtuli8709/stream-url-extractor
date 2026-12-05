@@ -32,7 +32,7 @@ CHROME_REF = re.compile(r"\bchrome\.")
 
 
 def version() -> str:
-    return json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))["version"]
+    return json.loads((ROOT / "manifest.json").read_bytes())["version"]
 
 
 def chromium_manifest(src: dict) -> dict:
@@ -77,7 +77,7 @@ def build_archive(target: Path, manifest: dict, firefox: bool) -> None:
 
 
 def main() -> None:
-    src_manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+    src_manifest = json.loads((ROOT / "manifest.json").read_bytes())
     ver = src_manifest["version"]
     OUT.mkdir(parents=True, exist_ok=True)
 
