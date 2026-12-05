@@ -1,20 +1,48 @@
 # Stream URL Extractor
 
+[![Firefox Add-on](https://img.shields.io/amo/v/stream-url-extractor?label=Firefox%20Add-on)](https://addons.mozilla.org/en-US/firefox/addon/84f6a570566045a5a2d5/)
+[![GitHub release](https://img.shields.io/github/v/release/vtuli8709/stream-url-extractor?label=latest%20release)](https://github.com/vtuli8709/stream-url-extractor/releases)
+
 A neutral, general-purpose browser extension (Manifest V3) that shows media stream URLs already requested by the pages you visit. It is intended for debugging, inspection, and use with content you own or are authorized to access.
 
 > Capture observes browser requests. Optional VLC playback fetches media from source servers through an authenticated local proxy and rewrites HLS playlists. Use only content you own or are authorized to access.
 
-## Nookstead Player for Windows
+## Download
 
-Download the [original Nookstead Player 1.0.0 for Windows x64](https://github.com/vtuli8709/stream-url-extractor/releases/tag/nookstead-player-v1.0.0). Extract the entire ZIP, then open `Nookstead Player.exe`. The desktop app includes the dark player interface, URL extraction, visible capture, and in-app playback. Its source is in [`desktop-player/`](desktop-player/).
+Everything below is prebuilt and attached to GitHub Releases. No build step is required.
 
-To run the desktop app from source with its original Electron runtime:
+### Browser extension — 1.4.1
 
-```powershell
-cd desktop-player
-npm ci
-npm start
-```
+| Browser | File | Install |
+| --- | --- | --- |
+| Chrome, Edge, Opera, Brave, Vivaldi | [stream-url-extractor-1.4.1-chrome.zip](https://github.com/vtuli8709/stream-url-extractor/releases/download/v1.4.1/stream-url-extractor-1.4.1-chrome.zip) | Unzip → `chrome://extensions` → Developer mode → **Load unpacked** → select the unzipped folder |
+| Microsoft Edge | [stream-url-extractor-1.4.1-edge.zip](https://github.com/vtuli8709/stream-url-extractor/releases/download/v1.4.1/stream-url-extractor-1.4.1-edge.zip) | Unzip → `edge://extensions` → Developer mode → **Load unpacked** |
+| Firefox (desktop) | [stream-url-extractor-1.4.1-firefox.xpi](https://github.com/vtuli8709/stream-url-extractor/releases/download/v1.4.1/stream-url-extractor-1.4.1-firefox.xpi) | `about:debugging` → **This Firefox** → **Load Temporary Add-on** → pick the .xpi (temporary; permanent install comes from AMO approval) |
+
+Release page with all checksums: [v1.4.1](https://github.com/vtuli8709/stream-url-extractor/releases/tag/v1.4.1)
+
+### Nookstead Player for Windows — 1.0.0
+
+The original dark desktop player: URL extraction, visible capture, stream list, and in-app playback.
+
+| File | Use |
+| --- | --- |
+| [Nookstead-Player-1.0.0-Windows-x64.zip](https://github.com/vtuli8709/stream-url-extractor/releases/download/nookstead-player-v1.0.0/Nookstead-Player-1.0.0-Windows-x64.zip) | Portable. Unzip the **whole** folder, then run `Nookstead Player.exe` |
+| [Nookstead-Player-1.0.0-Setup-x64.exe](https://github.com/vtuli8709/stream-url-extractor/releases/download/nookstead-player-v1.0.0/Nookstead-Player-1.0.0-Setup-x64.exe) | Installs for all users. Unsigned, so Windows may show an "Unknown publisher" prompt |
+
+Source: [`desktop-player/`](desktop-player/) · Electron 33.4.11 · `npm ci` then `npm start`.
+Player release page: [nookstead-player-v1.0.0](https://github.com/vtuli8709/stream-url-extractor/releases/tag/nookstead-player-v1.0.0)
+
+## Official browser store listings
+
+Status reflects the current submission state. Listing URLs are added when each store approves the version.
+
+| Browser | Store | Status | Listing |
+| --- | --- | --- | --- |
+| Firefox | [Firefox Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/84f6a570566045a5a2d5/) | Live (1.4.0) · 1.4.1 in review | https://addons.mozilla.org/en-US/firefox/addon/84f6a570566045a5a2d5/ |
+| Edge | [Microsoft Edge Add-ons](https://partner.microsoft.com/dashboard/microsoftedge/overview) | Submitted 1.4.1 — **In review** (Store ID `0RDCK98FZ5G2`) | _TBD — added after approval_ |
+| Chrome | Chrome Web Store | Not submitted | _TBD_ |
+| Opera | Opera Add-ons | Not submitted | _TBD_ |
 
 ## Features
 
@@ -140,10 +168,10 @@ Use the ID of the actual installed extension; unpacked and Web Store IDs can dif
 
 Run each `tests/*.cjs` file with Node. `command-and-redirect.cjs` additionally requires PowerShell 7.3+. A passing automated suite is not a substitute for the clean-Windows manual checks in the release report.
 
-## Downloads and privacy
+## Privacy, terms and downloads
 
-[Privacy policy](https://github.com/vtuli8709/stream-url-extractor/blob/main/PRIVACY.md) · [Windows helper ZIP](https://github.com/vtuli8709/stream-url-extractor/raw/refs/heads/main/dist/stream-url-extractor-1.3.1-windows-helper.zip) · [Chrome ZIP](https://github.com/vtuli8709/stream-url-extractor/raw/refs/heads/main/dist/stream-url-extractor-1.3.1-chrome.zip)
+[Privacy policy](https://github.com/vtuli8709/stream-url-extractor/blob/main/PRIVACY.md) · [Terms](https://github.com/vtuli8709/stream-url-extractor/blob/main/TERMS.md) · All downloads: [v1.4.1](https://github.com/vtuli8709/stream-url-extractor/releases/tag/v1.4.1) · [Nookstead Player](https://github.com/vtuli8709/stream-url-extractor/releases/tag/nookstead-player-v1.0.0)
 
-Version 1.3.1 is a release candidate. [Fresh hosted Windows VM validation passed](https://github.com/vtuli8709/stream-url-extractor/actions/runs/46570316023), including production helper installation, video decoding, Same window, update, uninstall and reinstall. A consumer Windows 10/11 standard-user desktop test is separate.
+The Windows helper integration was validated on a hosted Windows VM during the 1.3.1 cycle: production helper installation, video decoding, Same window, update, uninstall and reinstall. A consumer Windows 10/11 standard-user test is separate.
 
 Packaged helper integration passed on the existing Windows account using a separate test registration: native messaging, video decoding, Same window, expected errors, update, uninstall and reinstall. Fresh hosted Windows VM validation has also passed. See release/native-integration-test.txt.
