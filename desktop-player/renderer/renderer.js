@@ -597,7 +597,13 @@ if (savedExportBtn) savedExportBtn.addEventListener('click', async () => {
 const savedImportBtn = document.getElementById('savedImportBtn');
 if (savedImportBtn) savedImportBtn.addEventListener('click', async () => {
   try { const r = await appApi.savedImport();
-    if (r && r.ok) { renderSaved(r.list || []); setStatus('Imported ' + r.count + ' stream(s)'); }
+    if (r && r.ok) {
+      renderSaved(r.list || []);
+      let msg = 'Imported ' + r.count + ' stream(s)';
+      if (r.skipped) msg += ' — ' + r.skipped + ' skipped';
+      if (r.count > r.limit) msg += ' (library limit ' + r.limit + ')';
+      setStatus(msg);
+    }
     else if (r && r.list) { renderSaved(r.list); if (!r.canceled) setStatus('Import failed: ' + (r.error || 'unknown')); }
     else if (!r || !r.canceled) setStatus('Import failed');
   } catch (_) { setStatus('Import failed'); }
@@ -610,7 +616,12 @@ if (sidebarToggleEl && layoutEl) sidebarToggleEl.addEventListener('click', () =>
 const savedClearBtn = document.getElementById('savedClearBtn');
 if (savedClearBtn) savedClearBtn.addEventListener('click', async () => { try { await appApi.savedClear(); } catch (_) {} renderSaved([]); });
 
-loadSaved().then(list => { if (list && list.length) scanAll(list); });
+loadSaved().then(list => {
+  if (!list || !list.length) return;
+  // Auto-checking thousands of imported channels would keep the app busy for a long time.
+  if (list.length <= 500) scanAll(list);
+  else setStatus(list.length + ' saved streams loaded. Press “Scan all” to check them.');
+});
 
 const categoryFilterEl = document.getElementById('categoryFilter');
 if (categoryFilterEl) {

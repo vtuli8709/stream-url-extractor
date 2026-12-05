@@ -125,15 +125,30 @@ function setPlayerRulesFor(s) {
 
 /* ----------------------------- saved library ------------------------------ */
 
-const MAX_SAVED = 500;
+const MAX_SAVED = 5000;
 const CATEGORIES = ['All','Entertainment','Financial','General','Kids','Local','Movies','Music','News','Religious','Specialized','Sport','Tele Shopping','Weather'];
 const ASSIGNABLE_CATEGORIES = CATEGORIES.filter(c => c !== 'All');
 const DEFAULT_CATEGORY = 'General';
 function normCategory(c) { return ASSIGNABLE_CATEGORIES.includes(c) ? c : DEFAULT_CATEGORY; }
+function categoryFromGroup(group) {
+  if (!group) return DEFAULT_CATEGORY;
+  const parts = String(group).split(/[;,|/]/).map(x => x.trim().toLowerCase()).filter(Boolean);
+  return ASSIGNABLE_CATEGORIES.find(c => parts.includes(c.toLowerCase())) || DEFAULT_CATEGORY;
+}
+// Accept UTF-8 (with or without BOM) and UTF-16 LE/BE files.
+function decodeJsonBuffer(buf) {
+  if (buf.length >= 2 && buf[0] === 0xFF && buf[1] === 0xFE) return buf.toString('utf16le').replace(/^\uFEFF/, '');
+  if (buf.length >= 2 && buf[0] === 0xFE && buf[1] === 0xFF) {
+    const even = buf.length - (buf.length % 2);
+    const swapped = Buffer.from(buf.subarray(0, even)); swapped.swap16();
+    return swapped.toString('utf16le').replace(/^\uFEFF/, '');
+  }
+  return buf.toString('utf8').replace(/^\uFEFF/, '');
+}
 function savedFile() { return path.join(app.getPath('userData'), 'saved-streams.json'); }
 function loadSaved() {
   try {
-    const raw = fs.readFileSync(savedFile(), 'utf8');
+    const raw = decodeJsonBuffer(fs.readFileSync(savedFile()));
     let v; try { v = JSON.parse(raw); } catch (_) { return []; }   // corrupt-file recovery
     // schema migration: accept bare array (v0) or { version, streams }
     let list = Array.isArray(v) ? v : (v && Array.isArray(v.streams) ? v.streams : []);
@@ -152,9 +167,11 @@ function sanitizeSaved(s) {
   const str = (v) => (v == null ? '' : String(v)).slice(0, 2000);
   return {
     id: str(s.id) || ('saved-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8)),
-    url: str(s.url), title: str(s.title || s.channelName || s.pageTitle), type: str(s.type),
-    channelName: str(s.channelName), pageTitle: str(s.pageTitle), pageUrl: str(s.pageUrl), origin: str(s.origin),
-    referer: str(s.referer), source: str(s.source), savedAt: str(s.savedAt) || new Date().toISOString(), category: normCategory(s.category),
+    url: str(s.url), title: str(s.title || s.name || s.channelName || s.pageTitle || s.tvgName),
+    type: str(s.type),
+    channelName: str(s.channelName || s.name || s.tvgName), pageTitle: str(s.pageTitle), pageUrl: str(s.pageUrl), origin: str(s.origin),
+    referer: str(s.referer), source: str(s.source), savedAt: str(s.savedAt) || new Date().toISOString(),
+    category: s.category ? normCategory(s.category) : categoryFromGroup(s.group),
     ...(s.customTitle ? { customTitle: true } : {}),
     ...(s.customCategory ? { customCategory: true } : {}),
     ...(s.health ? { health: normalizeHealth(s.health) } : {})
@@ -454,23 +471,32 @@ function setupIpc() {
     });
     if (canceled || !filePaths || !filePaths.length) return { ok: false, canceled: true, list: current };
     let imported;
-    try { imported = JSON.parse(fs.readFileSync(filePaths[0], 'utf8')); }
+    try { imported = JSON.parse(decodeJsonBuffer(fs.readFileSync(filePaths[0]))); }
     catch (_) { return { ok: false, error: 'invalid JSON', list: current }; }
     const arr = Array.isArray(imported) ? imported : (imported && Array.isArray(imported.streams) ? imported.streams : null);
     if (!arr) return { ok: false, error: 'no streams in file', list: current };
-    const cleaned = arr.filter(s => s && capture.isCapturableUrl(s.url)).map(sanitizeSaved).slice(0, MAX_SAVED);
-    const merged = current.slice();
+    const total = arr.length;
+    const cleaned = arr.filter(s => s && capture.isCapturableUrl(s.url)).map(sanitizeSaved);
+    const merged = [];
+    const seen = new Set();
     for (const rec of cleaned) {
-      const i = merged.findIndex(x => x.url === rec.url);
-      if (i >= 0) {
-        const prev = merged[i];
-        merged[i] = { ...prev, ...rec, customTitle: prev.customTitle || rec.customTitle || undefined,
-          title: prev.customTitle ? prev.title : rec.title, channelName: prev.customTitle ? prev.channelName : rec.channelName };
-      } else merged.unshift(rec);
+      if (seen.has(rec.url)) continue;
+      seen.add(rec.url);
+      const prev = current.find(x => x.url === rec.url);
+      if (prev) {
+        merged.push({
+          ...prev, ...rec,
+          customTitle: prev.customTitle || undefined,
+          title: prev.customTitle ? prev.title : rec.title,
+          channelName: prev.customTitle ? prev.channelName : rec.channelName,
+          ...(prev.customCategory && prev.category ? { category: prev.category, customCategory: true } : {})
+        });
+      } else merged.push(rec);
     }
+    for (const prev of current) if (!seen.has(prev.url)) merged.push(prev);
     const out = merged.slice(0, MAX_SAVED);
     writeSaved(out);
-    return { ok: true, count: cleaned.length, list: out };
+    return { ok: true, count: seen.size, total, skipped: Math.max(0, total - seen.size), stored: out.length, limit: MAX_SAVED, list: out };
   });
 }
 
