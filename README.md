@@ -1,6 +1,6 @@
 # Stream URL Extractor
 
-[![Firefox Add-on](https://img.shields.io/amo/v/stream-url-extractor?label=Firefox%20Add-on)](https://addons.mozilla.org/en-US/firefox/addon/84f6a570566045a5a2d5/)
+[![Firefox Add-on](https://img.shields.io/badge/Firefox%20Add--on-AMO-ff7139)](https://addons.mozilla.org/en-US/firefox/addon/84f6a570566045a5a2d5/)
 [![GitHub release](https://img.shields.io/github/v/release/vtuli8709/stream-url-extractor?label=latest%20release)](https://github.com/vtuli8709/stream-url-extractor/releases)
 
 A neutral, general-purpose browser extension (Manifest V3) that shows media stream URLs already requested by the pages you visit. It is intended for debugging, inspection, and use with content you own or are authorized to access.
